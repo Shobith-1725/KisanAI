@@ -1,0 +1,7 @@
+plantvillage dataset/
+rice_leaf_diseases/
+fast_dataset/
+__pycache__/
+*.pyc
+node_modules/
+.env

@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KisanAI — India's Intelligent Farm Companion</title>
+    <meta name="description" content="AI-powered precision agriculture platform for Indian farmers. Crop disease detection, yield prediction, and smart irrigation.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Leaflet.js for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Our Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- ============================================ -->
+    <!-- SPLASH / LOADING SCREEN                      -->
+    <!-- ============================================ -->
+    <div id="splash-screen" class="splash">
+        <div class="splash-content">
+            <div class="splash-icon">🌾</div>
+            <h1 class="splash-title">KisanAI</h1>
+            <p class="splash-subtitle">India's Intelligent Farm Companion</p>
+            <div class="splash-loader">
+                <div class="loader-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- NAVIGATION BAR                               -->
+    <!-- ============================================ -->
+    <nav id="main-nav" class="navbar">
+        <div class="nav-brand">
+            <span class="nav-logo">🌾</span>
+            <span class="nav-title">KisanAI</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-link active" data-page="home" id="nav-home">
+                <i data-lucide="home"></i><span data-i18n="home">Home</span>
+            </a>
+            <a href="#" class="nav-link" data-page="scan" id="nav-scan">
+                <i data-lucide="scan-line"></i><span data-i18n="scan">Scan</span>
+            </a>
+            <a href="#" class="nav-link" data-page="dashboard" id="nav-dashboard">
+                <i data-lucide="layout-dashboard"></i><span data-i18n="farm">Farm</span>
+            </a>
+            <a href="#" class="nav-link" data-page="guide" id="nav-guide">
+                <i data-lucide="book-open"></i><span data-i18n="guide">Guide</span>
+            </a>
+            <a href="#" class="nav-link" data-page="officer" id="nav-officer">
+                <i data-lucide="shield"></i><span data-i18n="officer">Officer</span>
+            </a>
+        </div>
+        <div class="nav-actions">
+            <select id="language-selector" class="lang-select">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="ta">தமிழ்</option>
+                <option value="te">తెలుగు</option>
+            </select>
+            <button id="voice-toggle" class="btn-icon" title="Voice Readout">
+                <i data-lucide="volume-2"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ============================================ -->
+    <!-- PAGE: HOME / LANDING                         -->
+    <!-- ============================================ -->
+    <section id="page-home" class="page active">
+        <!-- Hero Section -->
+        <div class="hero">
+            <div class="hero-particles" id="hero-particles"></div>
+            <div class="hero-content">
+                <div class="hero-badge" data-i18n="hero_badge">🤖 AI-Powered Agriculture</div>
+                <h1 class="hero-title" data-i18n="hero_title">
+                    Protecting India's Crops<br>
+                    <span class="gradient-text">With Intelligence</span>
+                </h1>
+                <p class="hero-desc" data-i18n="hero_desc">
+                    Detect crop diseases in seconds. Predict yields with AI. 
+                    Save water with smart irrigation. Built for 146 million Indian farmers.
+                </p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-lg" id="hero-scan-btn">
+                        <i data-lucide="camera"></i>
+                        <span data-i18n="scan_crop">Scan Your Crop</span>
+                    </button>
+                    <button class="btn btn-outline btn-lg" id="hero-dashboard-btn">
+                        <i data-lucide="bar-chart-3"></i>
+                        <span data-i18n="view_dashboard">View Dashboard</span>
+                    </button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="stat-farmers">0</span>
+                        <span class="stat-label" data-i18n="farmers_helped">Farmers Helped</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="stat-scans">0</span>
+                        <span class="stat-label" data-i18n="scans_done">Scans Completed</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="stat-accuracy">0</span>
+                        <span class="stat-label" data-i18n="accuracy">Detection Accuracy</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features-section">
+            <h2 class="section-title" data-i18n="features_title">What KisanAI Does</h2>
+            <div class="features-grid">
+                <div class="feature-card" id="feature-disease">
+                    <div class="feature-icon" style="--accent: #10b981;">
+                        <i data-lucide="scan-line"></i>
+                    </div>
+                    <h3 data-i18n="feature_disease">Disease Detection</h3>
+                    <p data-i18n="feature_disease_desc">Photograph any leaf → get instant AI diagnosis with treatment in your language. Works offline.</p>
+                </div>
+                <div class="feature-card" id="feature-yield">
+                    <div class="feature-icon" style="--accent: #f59e0b;">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <h3 data-i18n="feature_yield">Yield Prediction</h3>
+                    <p data-i18n="feature_yield_desc">AI predicts your harvest 14 days ahead using weather, soil, and crop data with 94% accuracy.</p>
+                </div>
+                <div class="feature-card" id="feature-water">
+                    <div class="feature-icon" style="--accent: #3b82f6;">
+                        <i data-lucide="droplets"></i>
+                    </div>
+                    <h3 data-i18n="feature_water">Smart Irrigation</h3>
+                    <p data-i18n="feature_water_desc">Save 31% water with AI-optimized irrigation schedules based on soil moisture and weather.</p>
+                </div>
+                <div class="feature-card" id="feature-satellite">
+                    <div class="feature-icon" style="--accent: #8b5cf6;">
+                        <i data-lucide="satellite"></i>
+                    </div>
+                    <h3 data-i18n="feature_satellite">Satellite Monitoring</h3>
+                    <p data-i18n="feature_satellite_desc">NDVI satellite imagery detects crop stress 10 days before visible symptoms appear.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Impact Section -->
+        <div class="impact-section">
+            <h2 class="section-title" data-i18n="impact_title">Impact Numbers</h2>
+            <div class="impact-grid">
+                <div class="impact-card">
+                    <div class="impact-number">23%</div>
+                    <div class="impact-label" data-i18n="impact_yield">Yield Increase</div>
+                </div>
+                <div class="impact-card">
+                    <div class="impact-number">31%</div>
+                    <div class="impact-label" data-i18n="impact_water">Water Saved</div>
+                </div>
+                <div class="impact-card">
+                    <div class="impact-number">₹4,200</div>
+                    <div class="impact-label" data-i18n="impact_savings">Annual Savings/Farmer</div>
+                </div>
+                <div class="impact-card">
+                    <div class="impact-number">&lt;2s</div>
+                    <div class="impact-label" data-i18n="impact_speed">Disease Detection</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PAGE: DISEASE SCAN                           -->
+    <!-- ============================================ -->
+    <section id="page-scan" class="page">
+        <div class="scan-container">
+            <!-- Upload Area -->
+            <div class="scan-upload-area" id="scan-upload-area">
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-icon">
+                        <i data-lucide="camera"></i>
+                    </div>
+                    <h2 data-i18n="scan_title">Scan Your Crop</h2>
+                    <p data-i18n="scan_desc">Take a photo or upload an image of the affected leaf</p>
+                    <div class="upload-buttons">
+                        <button class="btn btn-primary" id="open-camera-btn" type="button">
+                            <i data-lucide="camera"></i>
+                            <span data-i18n="take_photo">Take Photo</span>
+                        </button>
+                        <label class="btn btn-outline" for="file-input">
+                            <i data-lucide="upload"></i>
+                            <span data-i18n="upload_image">Upload Image</span>
+                        </label>
+                        <input type="file" id="file-input" accept="image/*" hidden>
+                    </div>
+
+                    <!-- Live Camera Modal -->
+                    <div id="camera-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.95);flex-direction:column;align-items:center;justify-content:center;">
+                        <div style="position:relative;max-width:640px;width:95%;">
+                            <video id="camera-video" autoplay playsinline style="width:100%;border-radius:12px;border:2px solid #10b981;"></video>
+                            <canvas id="camera-canvas" style="display:none;"></canvas>
+                            <div style="display:flex;gap:16px;justify-content:center;margin-top:16px;">
+                                <button class="btn btn-primary" id="capture-photo-btn" type="button" style="font-size:1.1rem;padding:12px 32px;">
+                                    📸 Capture
+                                </button>
+                                <button class="btn btn-outline" id="close-camera-btn" type="button" style="padding:12px 24px;">
+                                    ✕ Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="crop-selector">
+                        <label data-i18n="select_crop">Select your crop:</label>
+                        <select id="crop-type" class="crop-select">
+                            <optgroup label="🌾 Cereals">
+                                <option value="rice">🌾 Rice (धान)</option>
+                                <option value="maize">🌽 Corn / Maize (मक्का)</option>
+                            </optgroup>
+                            <optgroup label="🥬 Vegetables">
+                                <option value="tomato">🍅 Tomato (टमाटर)</option>
+                                <option value="potato">🥔 Potato (आलू)</option>
+                                <option value="pepper">🌶️ Bell Pepper (शिमला मिर्च)</option>
+                            </optgroup>
+                            <optgroup label="🍎 Fruits">
+                                <option value="apple">🍎 Apple (सेब)</option>
+                                <option value="grape">🍇 Grape (अंगूर)</option>
+                                <option value="cherry">🍒 Cherry</option>
+                                <option value="peach">🍑 Peach</option>
+                                <option value="orange">🍊 Orange (संतरा)</option>
+                                <option value="strawberry">🍓 Strawberry</option>
+                            </optgroup>
+                            <optgroup label="🌿 Others">
+                                <option value="soybean">🫘 Soybean (सोयाबीन)</option>
+                                <option value="squash">🎃 Squash</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sample images for demo -->
+                <div class="sample-images">
+                    <p class="sample-title" data-i18n="try_samples">Try sample images:</p>
+                    <div class="sample-grid" id="sample-grid">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Area (hidden initially) -->
+            <div class="scan-analysis" id="scan-analysis" style="display:none;">
+                <div class="analysis-grid">
+                    <!-- Left: Image + Grad-CAM -->
+                    <div class="analysis-image-panel">
+                        <div class="image-comparison">
+                            <div class="img-original">
+                                <h4>Original</h4>
+                                <canvas id="original-canvas" width="300" height="300"></canvas>
+                            </div>
+                            <div class="img-gradcam">
+                                <h4>AI Grad-CAM</h4>
+                                <canvas id="gradcam-canvas" width="300" height="300"></canvas>
+                            </div>
+                        </div>
+                        <div class="analysis-loading" id="analysis-loading">
+                            <div class="pulse-ring"></div>
+                            <p data-i18n="analyzing">Analyzing leaf...</p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Results -->
+                    <div class="analysis-results" id="analysis-results" style="display:none;">
+                        <!-- Severity Thermometer -->
+                        <div class="result-card severity-card">
+                            <h3 data-i18n="diagnosis">Diagnosis</h3>
+                            <div class="disease-name" id="disease-name"></div>
+                            <div class="disease-name-local" id="disease-name-local"></div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidence-fill"></div>
+                                <span class="confidence-text" id="confidence-text"></span>
+                            </div>
+                            <div class="severity-thermometer">
+                                <label data-i18n="severity">Severity</label>
+                                <div class="thermometer">
+                                    <div class="thermo-fill" id="thermo-fill"></div>
+                                    <div class="thermo-markers">
+                                        <span>1</span><span>3</span><span>5</span><span>7</span><span>10</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Treatment Card -->
+                        <div class="result-card treatment-card">
+                            <h3 data-i18n="treatment">Treatment Plan</h3>
+                            <div class="treatment-tabs">
+                                <button class="tab-btn active" data-tab="chemical" data-i18n="chemical">Chemical</button>
+                                <button class="tab-btn" data-tab="organic" data-i18n="organic">Organic</button>
+                            </div>
+                            <div class="treatment-content" id="treatment-content"></div>
+                            <div class="treatment-cost">
+                                <i data-lucide="indian-rupee"></i>
+                                <span id="treatment-cost-value"></span>
+                            </div>
+                            <button class="btn btn-primary btn-sm" id="find-shop-btn">
+                                <i data-lucide="map-pin"></i>
+                                <span data-i18n="find_shop">Find Nearest Agri Shop</span>
+                            </button>
+                        </div>
+
+                        <!-- Voice Readout -->
+                        <button class="btn btn-accent btn-block" id="read-aloud-btn">
+                            <i data-lucide="volume-2"></i>
+                            <span data-i18n="read_aloud">Read Aloud in My Language</span>
+                        </button>
+
+                        <button class="btn btn-outline btn-block" id="scan-again-btn">
+                            <i data-lucide="refresh-cw"></i>
+                            <span data-i18n="scan_again">Scan Another Leaf</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PAGE: FARMER DASHBOARD                       -->
+    <!-- ============================================ -->
+    <section id="page-dashboard" class="page">
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <h2 data-i18n="my_farm">My Farm Dashboard</h2>
+                <div class="farm-info">
+                    <span class="farm-badge" id="farm-crop-badge">🌾 Rice</span>
+                    <span class="farm-badge" id="farm-size-badge">2.5 acres</span>
+                    <span class="farm-badge" id="farm-location-badge">📍 Detecting location...</span>
+                    <button class="btn btn-accent btn-sm" id="read-dashboard-btn" style="margin-left:auto;">
+                        <i data-lucide="volume-2"></i>
+                        <span data-i18n="read_aloud">Read Aloud in My Language</span>
+                    </button>
+                </div>
+                <div style="position:relative;margin-top:8px;">
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <input type="text" id="location-input" placeholder="Type your city (e.g. Bengaluru, Mumbai)" 
+                            autocomplete="off"
+                            style="flex:1;padding:8px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-xs);color:var(--text);font-size:.85rem;">
+                        <button class="btn btn-primary btn-sm" id="set-location-btn">📍 Set</button>
+                    </div>
+                    <div id="location-suggestions" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:100;background:var(--bg2);border:1px solid var(--border2);border-radius:0 0 8px 8px;max-height:200px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.4);"></div>
+                </div>
+            </div>
+
+            <!-- Weather Row -->
+            <div class="dashboard-row">
+                <div class="dash-card weather-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="cloud-sun"></i> <span data-i18n="weather">Weather Forecast</span></h3>
+                    </div>
+                    <div class="weather-today" id="weather-today">
+                        <div class="weather-temp">28°C</div>
+                        <div class="weather-icon-large">⛅</div>
+                        <div class="weather-details">
+                            <span>💧 72% Humidity</span>
+                            <span>💨 12 km/h Wind</span>
+                            <span>🌧️ 30% Rain</span>
+                        </div>
+                    </div>
+                    <div class="weather-forecast" id="weather-forecast">
+                        <!-- 7-day forecast filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Soil + Irrigation Row -->
+            <div class="dashboard-row two-col">
+                <div class="dash-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="flask-conical"></i> <span data-i18n="soil_health">Soil Health</span></h3>
+                    </div>
+                    <div class="soil-gauges" id="soil-gauges">
+                        <!-- NPK gauges filled by JS -->
+                    </div>
+                    <canvas id="soil-chart" height="200"></canvas>
+                </div>
+                <div class="dash-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="droplets"></i> <span data-i18n="irrigation">Irrigation Schedule</span></h3>
+                    </div>
+                    <div class="irrigation-status" id="irrigation-status">
+                        <div class="water-saved">
+                            <div class="water-drop">💧</div>
+                            <div class="water-info">
+                                <span class="water-percent">31%</span>
+                                <span data-i18n="water_saved">Water Saved This Month</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="irrigation-schedule" id="irrigation-schedule">
+                        <!-- Weekly schedule filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yield Prediction Row -->
+            <div class="dashboard-row">
+                <div class="dash-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="trending-up"></i> <span data-i18n="yield_pred">Yield Prediction</span></h3>
+                    </div>
+                    <canvas id="yield-chart" height="280"></canvas>
+                    <div class="yield-factors" id="yield-factors">
+                        <!-- Feature importance bars filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crop Health Timeline -->
+            <div class="dashboard-row">
+                <div class="dash-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="activity"></i> <span data-i18n="crop_health">Crop Health Timeline</span></h3>
+                    </div>
+                    <div class="ndvi-timeline" id="ndvi-timeline">
+                        <!-- NDVI colored timeline filled by JS -->
+                    </div>
+                    <canvas id="ndvi-chart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PAGE: OFFICER DASHBOARD                      -->
+    <!-- ============================================ -->
+    <section id="page-officer" class="page">
+        <div class="officer-container">
+            <div class="officer-header">
+                <h2><i data-lucide="shield"></i> <span data-i18n="officer_dash">District Agricultural Officer Dashboard</span></h2>
+                <div class="officer-actions">
+                    <select id="district-selector" class="district-select">
+                        <option value="mandya">Mandya District</option>
+                        <option value="mysuru">Mysuru District</option>
+                        <option value="hassan">Hassan District</option>
+                        <option value="tumkur">Tumkur District</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" id="export-pdf-btn">
+                        <i data-lucide="download"></i> Export PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alert Banner -->
+            <div class="alert-banner" id="alert-banner">
+                <div class="alert-icon">⚠️</div>
+                <div class="alert-text">
+                    <strong>OUTBREAK ALERT:</strong> <span id="alert-message">Rice Blast detected in 14 farms within 5km radius near Srirangapatna. Immediate action required.</span>
+                </div>
+                <button class="btn btn-sm btn-danger" id="alert-action-btn">View Cluster</button>
+            </div>
+
+            <!-- Map + Stats Row -->
+            <div class="officer-row">
+                <div class="officer-card map-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="map"></i> Disease Outbreak Heatmap</h3>
+                        <div class="map-legend">
+                            <span class="legend-item"><span class="dot dot-green"></span> Healthy</span>
+                            <span class="legend-item"><span class="dot dot-yellow"></span> Mild</span>
+                            <span class="legend-item"><span class="dot dot-orange"></span> Moderate</span>
+                            <span class="legend-item"><span class="dot dot-red"></span> Severe</span>
+                        </div>
+                    </div>
+                    <div id="officer-map" class="officer-map"></div>
+                </div>
+                <div class="officer-stats">
+                    <div class="stat-card stat-total">
+                        <div class="stat-icon"><i data-lucide="users"></i></div>
+                        <div class="stat-value" id="total-farmers">2,847</div>
+                        <div class="stat-name">Total Farmers</div>
+                    </div>
+                    <div class="stat-card stat-alert">
+                        <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
+                        <div class="stat-value" id="active-alerts">7</div>
+                        <div class="stat-name">Active Alerts</div>
+                    </div>
+                    <div class="stat-card stat-scans">
+                        <div class="stat-icon"><i data-lucide="scan-line"></i></div>
+                        <div class="stat-value" id="total-scans-officer">1,243</div>
+                        <div class="stat-name">Scans This Week</div>
+                    </div>
+                    <div class="stat-card stat-healthy">
+                        <div class="stat-icon"><i data-lucide="heart-pulse"></i></div>
+                        <div class="stat-value" id="healthy-percent">78%</div>
+                        <div class="stat-name">Crops Healthy</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="officer-row two-col">
+                <div class="officer-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="bar-chart-3"></i> Disease Distribution</h3>
+                    </div>
+                    <canvas id="disease-dist-chart" height="250"></canvas>
+                </div>
+                <div class="officer-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="activity"></i> Crop Health Index (3 Months)</h3>
+                    </div>
+                    <canvas id="health-trend-chart" height="250"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Reports Table -->
+            <div class="officer-row">
+                <div class="officer-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="file-text"></i> Recent Disease Reports</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="reports-table" id="reports-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Farmer</th>
+                                    <th>Village</th>
+                                    <th>Crop</th>
+                                    <th>Disease</th>
+                                    <th>Severity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reports-tbody">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PAGE: CROP GROWING GUIDE                     -->
+    <!-- ============================================ -->
+    <section id="page-guide" class="page">
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <h2><i data-lucide="book-open"></i> <span data-i18n="guide_title">Crop Growing Guide</span></h2>
+                <p style="color:#9ca3af;" data-i18n="guide_desc">Step-by-step guide to grow any crop from seed to harvest</p>
+            </div>
+
+            <div class="dashboard-row two-col" style="margin-bottom:1.5rem;">
+                <div class="dash-card" style="flex:1;">
+                    <div class="card-header">
+                        <h3><i data-lucide="sprout"></i> <span data-i18n="select_crop">Select your crop</span></h3>
+                    </div>
+                    <select id="guide-crop-select" class="crop-select" style="width:100%;padding:12px;font-size:1rem;margin-top:8px;"></select>
+                    <button class="btn btn-primary" id="generate-guide-btn" style="width:100%;margin-top:12px;">
+                        <i data-lucide="sparkles"></i>
+                        <span data-i18n="generate_guide">Generate AI Growing Guide</span>
+                    </button>
+                    <button class="btn btn-accent btn-sm" id="read-guide-btn" style="width:100%;margin-top:8px;display:none;">
+                        <i data-lucide="volume-2"></i>
+                        <span data-i18n="read_aloud">Read Aloud in My Language</span>
+                    </button>
+                </div>
+                <div class="dash-card" style="flex:1;">
+                    <div class="card-header">
+                        <h3><i data-lucide="info"></i> <span data-i18n="guide_quick_info">Quick Crop Info</span></h3>
+                    </div>
+                    <div id="guide-quick-info" style="padding:8px;">
+                        <p style="color:#9ca3af;text-align:center;padding:20px;">👈 Select a crop and click Generate</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guide Content -->
+            <div id="guide-loading" style="display:none;text-align:center;padding:40px;">
+                <div class="pulse-ring"></div>
+                <p style="color:#9ca3af;margin-top:16px;" data-i18n="guide_generating">Generating growing guide with AI...</p>
+            </div>
+
+            <div id="guide-content" style="display:none;">
+                <div id="guide-steps" class="dashboard-row">
+                    <!-- Steps filled by JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- MOBILE BOTTOM NAV (shown on small screens)   -->
+    <!-- ============================================ -->
+    <nav class="mobile-nav" id="mobile-nav">
+        <a href="#" class="mobile-nav-item active" data-page="home">
+            <i data-lucide="home"></i>
+            <span data-i18n="home">Home</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-page="scan">
+            <i data-lucide="scan-line"></i>
+            <span data-i18n="scan">Scan</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-page="dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span data-i18n="farm">Farm</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-page="guide">
+            <i data-lucide="book-open"></i>
+            <span data-i18n="guide">Guide</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-page="officer">
+            <i data-lucide="shield"></i>
+            <span data-i18n="officer">Officer</span>
+        </a>
+    </nav>
+
+    <!-- Scripts (loaded in order) -->
+    <script src="js/i18n.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/disease.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/officer.js"></script>
+    <script src="js/guide.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
